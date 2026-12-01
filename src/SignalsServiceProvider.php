@@ -110,6 +110,7 @@ class SignalsServiceProvider extends ServiceProvider
              */
             PlatformCore::registerModule([
                 'key'        => 'signals', // Eindeutiger Schlüssel
+                'maturity'   => 'beta',
                 'title'      => 'Signals', // Anzeige-Name
                 'group'      => 'dev',
                 'routing'    => config('signals.routing'),
