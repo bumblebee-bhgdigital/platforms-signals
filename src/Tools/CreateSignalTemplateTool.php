@@ -97,6 +97,8 @@ class CreateSignalTemplateTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['templates', 'create']);
+        return array_merge($this->writeMeta(['templates', 'create']), [
+            'dry_run' => 'transactional',
+        ]);
     }
 }

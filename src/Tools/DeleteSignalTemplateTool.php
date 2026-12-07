@@ -51,6 +51,8 @@ class DeleteSignalTemplateTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['templates', 'delete']);
+        return array_merge($this->writeMeta(['templates', 'delete']), [
+            'dry_run' => 'transactional',
+        ]);
     }
 }

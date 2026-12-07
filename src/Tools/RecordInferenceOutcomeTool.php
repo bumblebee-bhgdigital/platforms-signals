@@ -77,6 +77,8 @@ class RecordInferenceOutcomeTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['inference', 'agent', 'do-nothing']);
+        return array_merge($this->writeMeta(['inference', 'agent', 'do-nothing']), [
+            'dry_run' => 'transactional',
+        ]);
     }
 }

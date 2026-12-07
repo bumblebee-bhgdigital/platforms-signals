@@ -86,6 +86,36 @@ class GetInferenceWorkTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return array_merge($this->writeMeta(['inference', 'agent', 'context', 'vsm']), ['category' => 'query']);
+        return array_merge($this->writeMeta(['inference', 'agent', 'context', 'vsm']), [
+            'category' => 'query',
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Ohne assignment_id: Liste fälliger KI-Zuordnungen (work). Mit assignment_id: der Auswertungskontext (context).',
+                'properties' => [
+                    'work' => [
+                        'type' => 'array',
+                        'description' => 'Fällige KI-Zuordnungen (Listenmodus).',
+                        'items' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'assignment_id' => ['type' => 'integer', 'description' => 'Zuordnung (signal_set_templates.id)'],
+                                'signal_set_id' => ['type' => 'integer', 'description' => 'Set-ID'],
+                                'signal_set' => ['type' => ['string', 'null'], 'description' => 'Set-Titel'],
+                                'responsible_agent_user_id' => ['type' => ['integer', 'null'], 'description' => 'Verantwortlicher Agent'],
+                                'signal_template_id' => ['type' => 'integer', 'description' => 'Template-ID'],
+                                'template' => ['type' => ['string', 'null'], 'description' => 'Template-Name'],
+                                'vsm_system' => ['type' => ['string', 'null'], 'description' => 's1–s5, s3_star'],
+                                'interval_hours' => ['type' => 'integer', 'description' => 'Auswerte-Intervall in Stunden'],
+                                'last_evaluated_at' => ['type' => ['string', 'null'], 'description' => 'Zuletzt ausgewertet (ISO 8601)'],
+                                'due' => ['type' => 'boolean', 'description' => 'Jetzt fällig?'],
+                            ],
+                        ],
+                    ],
+                    'count' => ['type' => 'integer', 'description' => 'Anzahl fälliger Zuordnungen (Listenmodus).'],
+                    'message' => ['type' => 'string', 'description' => 'Handlungshinweis (Listenmodus).'],
+                    'context' => ['type' => 'object', 'description' => 'Nur mit assignment_id: Auswertungskontext (Prompt/Frage, Knoten des Sets, offene Signale, Gedächtnis). Daten selbst über die Modul-Tools lesen.'],
+                ],
+            ],
+        ]);
     }
 }

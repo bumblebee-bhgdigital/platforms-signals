@@ -122,6 +122,54 @@ class ListSignalSetsTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Liste der Signal-Sets (mit total) oder – bei Angabe von id – ein einzelnes Set.',
+                'properties' => [
+                    'signal_sets' => [
+                        'type' => 'array',
+                        'description' => 'Gefundene Sets (Listenmodus). Bei entity_id zusätzlich source/via_entity_id.',
+                        'items' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'id' => ['type' => 'integer', 'description' => 'Set-ID'],
+                                'uuid' => ['type' => 'string', 'description' => 'UUID'],
+                                'team_id' => ['type' => 'integer', 'description' => 'Team'],
+                                'title' => ['type' => 'string', 'description' => 'Titel'],
+                                'description' => ['type' => ['string', 'null'], 'description' => 'Beschreibung'],
+                                'status' => ['type' => ['string', 'null'], 'description' => 'draft|active|archived'],
+                                'status_label' => ['type' => ['string', 'null'], 'description' => 'Lesbarer Status'],
+                                'owner_user_id' => ['type' => ['integer', 'null'], 'description' => 'Owner'],
+                                'responsible_agent_user_id' => ['type' => ['integer', 'null'], 'description' => 'Verantwortlicher Agent'],
+                                'delivery_agent_user_id' => ['type' => ['integer', 'null'], 'description' => 'Zustell-Agent'],
+                                'created_by_user_id' => ['type' => ['integer', 'null'], 'description' => 'Ersteller'],
+                                'nodes' => ['type' => 'array', 'description' => 'Knoten, an denen das Set hängt.', 'items' => ['type' => 'object', 'properties' => [
+                                    'entity_id' => ['type' => 'integer', 'description' => 'Knoten-ID'],
+                                    'entity_name' => ['type' => ['string', 'null'], 'description' => 'Name'],
+                                    'inherit_down' => ['type' => 'boolean', 'description' => 'Wirkt auch an Unterknoten?'],
+                                ]]],
+                                'templates' => ['type' => 'array', 'description' => 'Zugeordnete Templates.', 'items' => ['type' => 'object', 'properties' => [
+                                    'signal_template_id' => ['type' => 'integer', 'description' => 'Template-ID'],
+                                    'name' => ['type' => ['string', 'null'], 'description' => 'Name'],
+                                    'kind' => ['type' => ['string', 'null'], 'description' => 'rule|inference'],
+                                    'is_active' => ['type' => 'boolean', 'description' => 'Aktiv im Set?'],
+                                    'severity' => ['type' => ['string', 'null'], 'description' => 'Wirksamer Schweregrad'],
+                                    'has_override' => ['type' => 'boolean', 'description' => 'Overrides vorhanden?'],
+                                    'last_evaluated_at' => ['type' => ['string', 'null'], 'description' => 'Zuletzt ausgewertet (ISO 8601)'],
+                                ]]],
+                                'open_signals' => ['type' => 'integer', 'description' => 'Offene/bestätigte Signale des Sets'],
+                                'created_at' => ['type' => ['string', 'null'], 'description' => 'Erstellt (ISO 8601)'],
+                                'updated_at' => ['type' => ['string', 'null'], 'description' => 'Geändert (ISO 8601)'],
+                                'source' => ['type' => 'string', 'description' => 'Nur bei entity_id: direct|inherited'],
+                                'via_entity_id' => ['type' => 'integer', 'description' => 'Nur bei entity_id: über welchen Knoten (direkt oder vererbend)'],
+                            ],
+                        ],
+                    ],
+                    'signal_set' => ['type' => 'object', 'description' => 'Nur bei id: ein einzelnes Set (gleiche Felder wie ein signal_sets-Element).'],
+                    'total' => ['type' => 'integer', 'description' => 'Gesamtzahl (Listenmodus, vor Paginierung).'],
+                    'team_id' => ['type' => 'integer', 'description' => 'Team-Kontext (Listenmodus).'],
+                ],
+            ],
         ];
     }
 }

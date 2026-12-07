@@ -83,6 +83,46 @@ class GetDeliveriesTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'read',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Offene Zustell-Aufträge des Agenten.',
+                'properties' => [
+                    'agent_user_id' => ['type' => 'integer', 'description' => 'Agent, dessen Aufträge gelistet werden.'],
+                    'deliveries' => [
+                        'type' => 'array',
+                        'description' => 'Aufträge, älteste zuerst. Nur ready=true jetzt ausführen.',
+                        'items' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'op_id' => ['type' => 'integer', 'description' => 'Auftrags-ID (für signals.deliveries.POST)'],
+                                'signal_id' => ['type' => 'integer', 'description' => 'Signal'],
+                                'op' => ['type' => 'string', 'description' => 'create|handover|comment|reopen|close'],
+                                'payload' => ['type' => ['object', 'null'], 'description' => 'Op-spezifische Nutzdaten (title, markdown, members, assignee, to, note, text …)'],
+                                'thread' => ['type' => ['string', 'null'], 'description' => 'Parlan-Thread-ID des Signals (falls vorhanden)'],
+                                'room' => ['type' => 'object', 'description' => 'Kontext-Raum der Einheit.', 'properties' => [
+                                    'object' => ['type' => 'string', 'description' => 'Immer "entity"'],
+                                    'id' => ['type' => 'integer', 'description' => 'Knoten-ID des Raums'],
+                                    'name' => ['type' => ['string', 'null'], 'description' => 'Name'],
+                                ]],
+                                'ready' => ['type' => 'boolean', 'description' => 'Jetzt ausführbar? (sonst wartet auf waits_for_op_id)'],
+                                'waits_for_op_id' => ['type' => ['integer', 'null'], 'description' => 'Auftrag, der zuerst erledigt sein muss'],
+                                'attempts' => ['type' => 'integer', 'description' => 'Bisherige Fehlversuche'],
+                                'last_error' => ['type' => ['string', 'null'], 'description' => 'Letzter Fehler'],
+                                'created_at' => ['type' => ['string', 'null'], 'description' => 'Erstellt (ISO 8601)'],
+                                'signal' => ['type' => 'object', 'description' => 'Kurzinfo zum Signal.', 'properties' => [
+                                    'status' => ['type' => 'string', 'description' => 'Status'],
+                                    'severity' => ['type' => 'string', 'description' => 'Schweregrad'],
+                                    'delivery_state' => ['type' => ['string', 'null'], 'description' => 'Zustand im Vorgang'],
+                                    'message' => ['type' => 'string', 'description' => 'Gekürzte Aussage'],
+                                ]],
+                            ],
+                        ],
+                    ],
+                    'count' => ['type' => 'integer', 'description' => 'Anzahl Aufträge gesamt.'],
+                    'ready' => ['type' => 'integer', 'description' => 'Davon jetzt ausführbar (ready=true).'],
+                    'hint' => ['type' => 'string', 'description' => 'Handlungshinweis.'],
+                ],
+            ],
         ];
     }
 }

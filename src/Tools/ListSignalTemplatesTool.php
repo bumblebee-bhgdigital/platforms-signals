@@ -72,6 +72,50 @@ class ListSignalTemplatesTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['templates', 'list'], true);
+        return array_merge($this->writeMeta(['templates', 'list'], true), [
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Liste der Templates (mit count) oder – bei Angabe von id – ein einzelnes Template.',
+                'properties' => [
+                    'templates' => [
+                        'type' => 'array',
+                        'description' => 'Gefundene Templates. Jedes Element entspricht templateToArray (inkl. sets).',
+                        'items' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'id' => ['type' => 'integer', 'description' => 'Template-ID'],
+                                'uuid' => ['type' => 'string', 'description' => 'UUID'],
+                                'team_id' => ['type' => 'integer', 'description' => 'Team'],
+                                'kind' => ['type' => 'string', 'description' => 'rule|inference'],
+                                'name' => ['type' => 'string', 'description' => 'Name'],
+                                'description' => ['type' => ['string', 'null'], 'description' => 'Beschreibung'],
+                                'severity' => ['type' => ['string', 'null'], 'description' => 'Standard-Schweregrad'],
+                                'is_active' => ['type' => 'boolean', 'description' => 'Aktiv?'],
+                                'pattern_type' => ['type' => ['string', 'null'], 'description' => 'Nur kind=rule: threshold|trend|ratio|cross_dimension|no_responsible'],
+                                'conditions' => ['type' => ['object', 'null'], 'description' => 'Nur kind=rule: Bedingungen'],
+                                'frequency' => ['type' => ['string', 'null'], 'description' => 'Nur kind=rule: every_snapshot|daily|weekly'],
+                                'prompt' => ['type' => ['string', 'null'], 'description' => 'Nur kind=inference: Prompt'],
+                                'vsm_system' => ['type' => ['string', 'null'], 'description' => 'Nur kind=inference: s1–s5, s3_star'],
+                                'dimension' => ['type' => ['string', 'null'], 'description' => 'Nur kind=inference: Dimension'],
+                                'schedule_interval_hours' => ['type' => ['integer', 'null'], 'description' => 'Nur kind=inference: Intervall in Stunden'],
+                                'sets' => ['type' => 'array', 'description' => 'Zuordnungen (Sets, in denen das Template liegt) inkl. Overrides und effektiver Politik.', 'items' => ['type' => 'object', 'properties' => [
+                                    'id' => ['type' => 'integer', 'description' => 'Zuordnungs-ID (signal_set_templates.id)'],
+                                    'signal_set_id' => ['type' => 'integer', 'description' => 'Set-ID'],
+                                    'signal_set' => ['type' => ['string', 'null'], 'description' => 'Set-Titel'],
+                                    'is_active' => ['type' => 'boolean', 'description' => 'Im Set aktiv?'],
+                                    'is_binding' => ['type' => 'boolean', 'description' => 'Verbindlich?'],
+                                    'opts_out' => ['type' => 'boolean', 'description' => 'Abgewählt?'],
+                                    'severity_override' => ['type' => ['string', 'null'], 'description' => 'Override Schweregrad'],
+                                    'effective' => ['type' => 'object', 'description' => 'Wirksame Werte (severity, conditions, frequency, schedule_interval_hours).'],
+                                ]]],
+                            ],
+                        ],
+                    ],
+                    'template' => ['type' => 'object', 'description' => 'Nur bei id: ein einzelnes Template (gleiche Felder wie ein templates-Element).'],
+                    'count' => ['type' => 'integer', 'description' => 'Anzahl (Listenmodus).'],
+                    'team_id' => ['type' => 'integer', 'description' => 'Team-Kontext (Listenmodus).'],
+                ],
+            ],
+        ]);
     }
 }

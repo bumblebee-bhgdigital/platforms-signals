@@ -79,6 +79,36 @@ class GetMySignalsTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['mine', 'inbox', 'list'], true);
+        return array_merge($this->writeMeta(['mine', 'inbox', 'list'], true), [
+            'output_schema' => [
+                'type' => 'object',
+                'description' => '„Meine Signale“ in drei Bereichen. Jede Zeile entspricht signalToArray plus waiting/waiting_workdays.',
+                'properties' => [
+                    'user' => ['type' => 'object', 'description' => 'Der Nutzer, dessen Signale gezeigt werden.', 'properties' => [
+                        'id' => ['type' => 'integer', 'description' => 'User-ID'],
+                        'name' => ['type' => ['string', 'null'], 'description' => 'Name'],
+                    ]],
+                    'with_me' => ['type' => 'array', 'description' => 'Offen, ich bin der nächste Verantwortliche.', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer', 'description' => 'Signal-ID'],
+                        'status' => ['type' => 'string', 'description' => 'Status'],
+                        'severity' => ['type' => 'string', 'description' => 'Schweregrad'],
+                        'message' => ['type' => 'string', 'description' => 'Aussage'],
+                        'entity_id' => ['type' => ['integer', 'null'], 'description' => 'Betroffener Knoten'],
+                        'entity_name' => ['type' => ['string', 'null'], 'description' => 'Name des Knotens'],
+                        'recipient_reason' => ['type' => ['string', 'null'], 'description' => 'Begründung der Zustellung'],
+                        'delivered_at' => ['type' => ['string', 'null'], 'description' => 'Zugestellt (ISO 8601)'],
+                        'waiting' => ['type' => ['string', 'null'], 'description' => 'Wie lange wartet es (lesbar)'],
+                        'waiting_workdays' => ['type' => ['integer', 'null'], 'description' => 'Wartezeit in Arbeitstagen'],
+                    ], 'description' => 'Weitere Felder wie signalToArray (vgl. signals.signals.GET).']],
+                    'came_up' => ['type' => 'array', 'description' => 'Offen, zu mir hochgekommen (mit escalation_reason/recipient_reason). Gleiche Felder wie with_me.', 'items' => ['type' => 'object']],
+                    'done' => ['type' => 'array', 'description' => 'Letzte 30 Tage erledigt/verworfen. Gleiche Felder wie with_me.', 'items' => ['type' => 'object']],
+                    'counts' => ['type' => 'object', 'description' => 'Anzahl je Bereich.', 'properties' => [
+                        'with_me' => ['type' => 'integer', 'description' => 'Anzahl with_me'],
+                        'came_up' => ['type' => 'integer', 'description' => 'Anzahl came_up'],
+                        'done' => ['type' => 'integer', 'description' => 'Anzahl done'],
+                    ]],
+                ],
+            ],
+        ]);
     }
 }

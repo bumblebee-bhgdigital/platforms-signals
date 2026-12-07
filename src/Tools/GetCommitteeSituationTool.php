@@ -75,6 +75,31 @@ class GetCommitteeSituationTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['committee', 'lenkungsausschuss', 'lagebild', 'regelkreis'], true);
+        return array_merge($this->writeMeta(['committee', 'lenkungsausschuss', 'lagebild', 'regelkreis'], true), [
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Lage der betreuten Regelkreise. Signale (in_committee/escalated_here/candidates) entsprechen signalToArray (vgl. signals.signals.GET).',
+                'properties' => [
+                    'circles' => [
+                        'type' => 'array',
+                        'description' => 'Je Gremium ein Eintrag.',
+                        'items' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'committee' => ['type' => 'object', 'description' => 'Das Gremium (Knoten, Ebene unit|group, Name …).'],
+                                'stewards' => ['type' => 'array', 'description' => 'Betreuer (Mensch/Agent) des Regelkreises.', 'items' => ['type' => 'object']],
+                                'next_meeting' => ['type' => ['object', 'null'], 'description' => 'Nächste Sitzung.'],
+                                'in_committee' => ['type' => 'array', 'description' => 'Signale, die im LA liegen (signalToArray).', 'items' => ['type' => 'object']],
+                                'escalated_here' => ['type' => 'array', 'description' => 'Von einem LA darunter hierher eskalierte Signale (signalToArray + origin_committee_entity_id).', 'items' => ['type' => 'object']],
+                                'candidates' => ['type' => 'array', 'description' => 'Kandidaten, für die dieser LA der nächste ist (signalToArray).', 'items' => ['type' => 'object']],
+                                'units' => ['type' => 'array', 'description' => 'Einheiten mit Verantwortlichem und Entscheidungsrahmen (ggf. proxy_for).', 'items' => ['type' => 'object']],
+                            ],
+                        ],
+                    ],
+                    'rule_of_thumb' => ['type' => 'string', 'description' => 'Faustregel für die LA-Vorlage (nur wenn Gremien gefunden).'],
+                    'message' => ['type' => 'string', 'description' => 'Hinweis, wenn der Aufrufer keinen Regelkreis betreut.'],
+                ],
+            ],
+        ]);
     }
 }

@@ -107,6 +107,8 @@ class UpsertSetTemplateTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['templates', 'signal-sets', 'link']);
+        return array_merge($this->writeMeta(['templates', 'signal-sets', 'link']), [
+            'dry_run' => 'transactional',
+        ]);
     }
 }

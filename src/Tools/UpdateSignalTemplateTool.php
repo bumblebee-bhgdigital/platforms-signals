@@ -63,6 +63,8 @@ class UpdateSignalTemplateTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->writeMeta(['templates', 'update']);
+        return array_merge($this->writeMeta(['templates', 'update']), [
+            'dry_run' => 'transactional',
+        ]);
     }
 }
